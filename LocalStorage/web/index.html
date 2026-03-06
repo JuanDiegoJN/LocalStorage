@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<!--
+Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+Click nbfs://nbhost/SystemFileSystem/Templates/JSP_Servlet/Html.html to edit this template
+-->
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Local Storage - Ejemplo</title>
+        <style>
+            :root {
+                --bg: #f0ece4;
+                --surface: #ffffff;
+                --text: #1a1a1a;
+                --subtext: #555;
+                --accent: #e85d26;
+                --border: #d0c9be;
+                --btn-bg: #1a1a1a;
+                --btn-text: #f0ece4;
+            }
+
+            body.dark {
+                --bg: #111111;
+                --surface: #1e1e1e;
+                --text: #f0ece4;
+                --subtext: #aaa;
+                --accent: #ff7043;
+                --border: #333;
+                --btn-bg: #f0ece4;
+                --btn-text: #111111;
+            }
+
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+                transition: background 0.3s, color 0.3s;
+            }
+
+            body {
+                font-family: Arial, sans-serif;
+                background: var(--bg);
+                color: var(--text);
+                min-height: 100vh;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 2rem;
+            }
+
+            .container {
+                background: var(--surface);
+                border: 1.5px solid var(--border);
+                border-radius: 16px;
+                padding: 2rem;
+                width: 100%;
+                max-width: 480px;
+            }
+
+            .top-bar {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 1.5rem;
+            }
+
+            h1 {
+                font-size: 1.3rem;
+            }
+
+            .controls {
+                display: flex;
+                gap: 0.5rem;
+            }
+
+            .icon-btn {
+                background: var(--bg);
+                border: 1.5px solid var(--border);
+                border-radius: 8px;
+                padding: 0.4rem 0.8rem;
+                cursor: pointer;
+                font-weight: bold;
+                font-size: 0.8rem;
+                color: var(--text);
+            }
+
+            .icon-btn.active {
+                background: var(--accent);
+                color: white;
+                border-color: var(--accent);
+            }
+
+            section {
+                margin-bottom: 1.5rem;
+                padding-bottom: 1.5rem;
+                border-bottom: 1px solid var(--border);
+            }
+
+            section:last-child {
+                border-bottom: none;
+                margin-bottom: 0;
+                padding-bottom: 0;
+            }
+
+            .label {
+                font-size: 0.7rem;
+                font-weight: bold;
+                letter-spacing: 2px;
+                text-transform: uppercase;
+                color: var(--subtext);
+                margin-bottom: 0.7rem;
+            }
+
+            input[type="text"] {
+                width: 100%;
+                padding: 0.6rem 0.9rem;
+                border: 1.5px solid var(--border);
+                border-radius: 8px;
+                background: var(--bg);
+                color: var(--text);
+                font-size: 0.9rem;
+                margin-bottom: 0.7rem;
+                outline: none;
+            }
+
+            .btn-row {
+                display: flex;
+                gap: 0.5rem;
+            }
+
+            button {
+                padding: 0.5rem 1rem;
+                border-radius: 8px;
+                border: 1.5px solid var(--btn-bg);
+                background: var(--btn-bg);
+                color: var(--btn-text);
+                font-weight: bold;
+                font-size: 0.8rem;
+                cursor: pointer;
+            }
+
+            button.outline {
+                background: transparent;
+                color: var(--text);
+                border-color: var(--border);
+            }
+
+            .result {
+                margin-top: 0.6rem;
+                font-size: 0.85rem;
+                color: var(--accent);
+                min-height: 1.2rem;
+            }
+
+            .visor {
+                background: var(--bg);
+                border: 1.5px solid var(--border);
+                border-radius: 8px;
+                padding: 0.9rem;
+                font-size: 0.82rem;
+                color: var(--subtext);
+                line-height: 1.8;
+                font-family: monospace;
+            }
+
+            .visor .key {
+                color: var(--accent);
+                font-weight: bold;
+            }
+            .visor .val {
+                color: var(--text);
+            }
+        </style>
+    </head>
+    <body>
+
+        <div class="container">
+
+            <div class="top-bar">
+                <h1>LocalStorage</h1>
+                <div class="controls">
+                    <button class="icon-btn" id="btnEs" onclick="setIdioma('es')">ES</button>
+                    <button class="icon-btn" id="btnEn" onclick="setIdioma('en')">EN</button>
+                    <button class="icon-btn" id="btnTema" onclick="toggleTema()">🌙</button>
+                </div>
+            </div>
+
+            <section>
+                <div class="label" id="label-nombre">Guardar Nombre</div>
+                <input type="text" id="inputNombre" placeholder="Escribe tu nombre...">
+                <div class="btn-row">
+                    <button onclick="guardarNombre()" id="btn-guardar">Guardar</button>
+                    <button class="outline" onclick="obtenerNombre()" id="btn-obtener">Obtener</button>
+                    <button class="outline" onclick="eliminarNombre()" id="btn-eliminar">Eliminar</button>
+                </div>
+                <div class="result" id="resultNombre"></div>
+            </section>
+
+            <section>
+                <div class="label" id="label-visor">Estado del Local Storage</div>
+                <div class="visor" id="visorStorage">—</div>
+            </section>
+
+        </div>
+
+        <script>
+            const textos = {
+                es: {
+                    labelNombre: "Guardar Nombre",
+                    placeholder: "Escribe tu nombre...",
+                    btnGuardar: "Guardar",
+                    btnObtener: "Obtener",
+                    btnEliminar: "Eliminar",
+                    labelVisor: "Estado del Local Storage",
+                    guardado: "✔ Guardado:",
+                    obtenido: "→ Valor guardado:",
+                    eliminado: "✖ Dato eliminado",
+                    vacio: "⚠ No hay nada guardado",
+                    sinDatos: "— sin datos —"
+                },
+                en: {
+                    labelNombre: "Save Name",
+                    placeholder: "Type your name...",
+                    btnGuardar: "Save",
+                    btnObtener: "Get",
+                    btnEliminar: "Delete",
+                    labelVisor: "Local Storage State",
+                    guardado: "✔ Saved:",
+                    obtenido: "→ Stored value:",
+                    eliminado: "✖ Data deleted",
+                    vacio: "⚠ Nothing saved yet",
+                    sinDatos: "— no data —"
+                }
+            }
+
+            function getIdioma() {
+                return localStorage.getItem('idioma') || 'es'
+            }
+            function getTema() {
+                return localStorage.getItem('tema') || 'light'
+            }
+
+            function aplicarIdioma(idioma) {
+                const t = textos[idioma]
+                document.getElementById('label-nombre').textContent = t.labelNombre
+                document.getElementById('inputNombre').placeholder = t.placeholder
+                document.getElementById('btn-guardar').textContent = t.btnGuardar
+                document.getElementById('btn-obtener').textContent = t.btnObtener
+                document.getElementById('btn-eliminar').textContent = t.btnEliminar
+                document.getElementById('label-visor').textContent = t.labelVisor
+                document.getElementById('btnEs').classList.toggle('active', idioma === 'es')
+                document.getElementById('btnEn').classList.toggle('active', idioma === 'en')
+                actualizarVisor()
+            }
+
+            function setIdioma(idioma) {
+                localStorage.setItem('idioma', idioma)
+                aplicarIdioma(idioma)
+            }
+
+            function aplicarTema(tema) {
+                document.body.classList.toggle('dark', tema === 'dark')
+                document.getElementById('btnTema').textContent = tema === 'dark' ? '☀️' : '🌙'
+            }
+
+            function toggleTema() {
+                const nuevo = getTema() === 'dark' ? 'light' : 'dark'
+                localStorage.setItem('tema', nuevo)
+                aplicarTema(nuevo)
+                actualizarVisor()
+            }
+
+            function guardarNombre() {
+                const nombre = document.getElementById('inputNombre').value.trim()
+                if (!nombre)
+                    return
+                localStorage.setItem('nombre', nombre)
+                document.getElementById('resultNombre').textContent = textos[getIdioma()].guardado + ' ' + nombre
+                actualizarVisor()
+            }
+
+            function obtenerNombre() {
+                const nombre = localStorage.getItem('nombre')
+                const t = textos[getIdioma()]
+                document.getElementById('resultNombre').textContent = nombre ? t.obtenido + ' ' + nombre : t.vacio
+            }
+
+            function eliminarNombre() {
+                localStorage.removeItem('nombre')
+                document.getElementById('resultNombre').textContent = textos[getIdioma()].eliminado
+                actualizarVisor()
+            }
+
+            function actualizarVisor() {
+                const keys = ['nombre', 'tema', 'idioma']
+                let html = ''
+                keys.forEach(k => {
+                    const v = localStorage.getItem(k)
+                    if (v)
+                        html += `<span class="key">${k}</span>: <span class="val">${v}</span><br>`
+                })
+                document.getElementById('visorStorage').innerHTML = html || textos[getIdioma()].sinDatos
+            }
+
+          
+            aplicarTema(getTema())
+            aplicarIdioma(getIdioma())
+        </script>
+
+    </body>
+</html>

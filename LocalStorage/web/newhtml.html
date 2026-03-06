@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<!--
+Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this template
+-->
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <title>Lista de Tareas</title>
+        <style>
+            body {
+                font-family: Arial, sans-serif;
+                max-width: 500px;
+                margin: 50px auto;
+                padding: 1rem;
+                background: #f5f5f5;
+            }
+
+            h1 {
+                text-align: center;
+                margin-bottom: 1.5rem;
+            }
+
+            .input-row {
+                display: flex;
+                gap: 0.5rem;
+                margin-bottom: 1.5rem;
+            }
+
+            input[type="text"] {
+                flex: 1;
+                padding: 0.6rem 1rem;
+                border: 1.5px solid #ccc;
+                border-radius: 8px;
+                font-size: 0.95rem;
+                outline: none;
+            }
+
+            button {
+                padding: 0.6rem 1.2rem;
+                background: #1a1a1a;
+                color: white;
+                border: none;
+                border-radius: 8px;
+                cursor: pointer;
+                font-weight: bold;
+            }
+
+            button:hover {
+                opacity: 0.8;
+            }
+
+            ul {
+                list-style: none;
+                padding: 0;
+            }
+
+            li {
+                background: white;
+                border: 1.5px solid #ddd;
+                border-radius: 8px;
+                padding: 0.7rem 1rem;
+                margin-bottom: 0.5rem;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+
+            li.completada {
+                text-decoration: line-through;
+                color: #aaa;
+                background: #f9f9f9;
+            }
+
+            .acciones {
+                display: flex;
+                gap: 0.4rem;
+            }
+
+            .btn-completar {
+                background: #4caf50;
+                padding: 0.3rem 0.7rem;
+                font-size: 0.75rem;
+            }
+
+            .btn-eliminar {
+                background: #e53935;
+                padding: 0.3rem 0.7rem;
+                font-size: 0.75rem;
+            }
+
+            .contador {
+                text-align: center;
+                font-size: 0.85rem;
+                color: #888;
+                margin-bottom: 1rem;
+            }
+
+            .btn-limpiar {
+                width: 100%;
+                margin-top: 1rem;
+                background: #888;
+            }
+        </style>
+    </head>
+    <body>
+
+        <h1> Lista de Tareas</h1>
+
+        <div class="input-row">
+            <input type="text" id="inputTarea" placeholder="Escribe una tarea...">
+            <button onclick="agregarTarea()">Agregar</button>
+        </div>
+
+        <div class="contador" id="contador"></div>
+
+        <ul id="listaTareas"></ul>
+
+        <button class="btn-limpiar" onclick="limpiarTodo()"> Limpiar todo</button>
+
+        <script>
+          
+            window.onload = function () {
+                mostrarTareas()
+            }
+
+         
+            function getTareas() {
+                const tareas = localStorage.getItem('tareas')
+                return tareas ? JSON.parse(tareas) : []
+            }
+
+            
+            function guardarTareas(tareas) {
+                localStorage.setItem('tareas', JSON.stringify(tareas))
+            }
+
+            
+            function agregarTarea() {
+                const input = document.getElementById('inputTarea')
+                const texto = input.value.trim()
+                if (!texto)
+                    return
+
+                const tareas = getTareas()
+                tareas.push({texto: texto, completada: false})
+                guardarTareas(tareas)
+
+                input.value = ''
+                mostrarTareas()
+            }
+
+           a
+            function completarTarea(index) {
+                const tareas = getTareas()
+                tareas[index].completada = !tareas[index].completada
+                guardarTareas(tareas)
+                mostrarTareas()
+            }
+
+           
+            function eliminarTarea(index) {
+                const tareas = getTareas()
+                tareas.splice(index, 1)
+                guardarTareas(tareas)
+                mostrarTareas()
+            }
+
+           
+            function limpiarTodo() {
+                localStorage.removeItem('tareas')
+                mostrarTareas()
+            }
+
+           
+            function mostrarTareas() {
+                const tareas = getTareas()
+                const lista = document.getElementById('listaTareas')
+                const contador = document.getElementById('contador')
+
+                lista.innerHTML = ''
+
+                const completadas = tareas.filter(t => t.completada).length
+                contador.textContent = `${completadas} de ${tareas.length} tareas completadas`
+
+                tareas.forEach((tarea, index) => {
+                    const li = document.createElement('li')
+                    if (tarea.completada)
+                        li.classList.add('completada')
+
+                    li.innerHTML = `
+                        <span>${tarea.texto}</span>
+                        <div class="acciones">
+                            <button class="btn-completar" onclick="completarTarea(${index})">✔</button>
+                            <button class="btn-eliminar" onclick="eliminarTarea(${index})">✖</button>
+                        </div>
+                    `
+                    lista.appendChild(li)
+                })
+            }
+
+           
+            document.getElementById('inputTarea').addEventListener('keypress', function (e) {
+                if (e.key === 'Enter')
+                    agregarTarea()
+            })
+        </script>
+
+    </body>
+</html>
